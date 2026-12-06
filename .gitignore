@@ -1,0 +1,40 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Private memory and runtime data
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+brain/
+receipts/
+session.json
+task_state.json
+transcript*.jsonl
+
+# Credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Local development artifacts
+dev/checkpoints/
+dev/fixtures/
+*.log
+
+# Personal skill libraries
+/.agents/skills/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

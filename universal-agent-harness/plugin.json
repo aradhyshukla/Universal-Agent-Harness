@@ -1,0 +1,10 @@
+{
+  "name": "universal-agent-harness",
+  "displayName": "Universal Agent Harness",
+  "version": "0.1.0",
+  "description": "Conversation-scoped governance and execution harness for Google Antigravity. Disabled by default; activate per conversation with /activate-harness.",
+  "suggestedPrompts": [
+    "/activate-harness",
+    "/stop-harness"
+  ]
+}

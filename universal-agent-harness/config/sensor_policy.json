@@ -1,0 +1,47 @@
+{
+  "version": "0.1.0",
+  "budgets": {
+    "max_correction_attempts": 3,
+    "default_sensor_timeout_s": 60,
+    "max_sensor_timeout_s": 300,
+    "total_validation_budget_s": 300,
+    "max_auto_selected_checks": 6,
+    "max_captured_output_bytes": 16384,
+    "max_receipt_bytes": 8192,
+    "max_receipts_per_task": 50,
+    "max_fingerprint_files": 250,
+    "max_scan_files": 500
+  },
+  "ignored_dirs": [
+    ".git",
+    "node_modules",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    "dist",
+    "build",
+    ".next"
+  ],
+  "redaction_patterns": [
+    "AIza[0-9A-Za-z_-]{20,}",
+    "sk-[0-9A-Za-z]{16,}",
+    "ghp_[0-9A-Za-z]{20,}",
+    "xox[baprs]-[0-9A-Za-z-]{10,}",
+    "(?i)bearer\\s+[0-9A-Za-z._-]{16,}",
+    "(?i)(?:api[_-]?key|token|secret|password|csrf)\\s*[=:]\\s*['\"]?[^\\s'\"]{6,}"
+  ],
+  "zero_test_patterns": [
+    "Ran 0 tests",
+    "collected 0 items",
+    "no tests ran",
+    "0 passing",
+    "No test files found"
+  ],
+  "skipped_all_patterns": [
+    "OK \\(skipped=\\d+\\)",
+    "\\d+ skipped, 0 passed"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "universal-agent-harness": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python -S scripts/hook_session_start.py",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python -S scripts/hook_pre_invocation.py",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "read_file|write_file|edit_file|view_file|write_to_file|replace_file_content|multi_replace_file_content|delete_file|list_dir|find_by_name|grep_search|run_command|send_command_input|manage_task|invoke_subagent|define_subagent|manage_subagents|run_workflow|swarm|send_message|post_message|schedule|call_mcp_tool|mcp_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -S scripts/hook_pre_tool.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|delete_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -S scripts/hook_post_tool.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python -S scripts/hook_stop.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

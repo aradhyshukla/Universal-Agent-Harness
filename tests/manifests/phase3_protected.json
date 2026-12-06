@@ -1,0 +1,42 @@
+{
+  "baseline": "phase3-final",
+  "description": "Tracked SHA-256 baseline digests for Phase 1 and Phase 2 protected harness files.",
+  "files": {
+    "universal-agent-harness/hooks.json": {
+      "bytes": 1388,
+      "sha256": "71522008e706bcad0ccc37266b58321d96ef9ada9c302ca1be050c1a2ea787d0"
+    },
+    "universal-agent-harness/plugin.json": {
+      "bytes": 348,
+      "sha256": "8ff9658824bd0e53025b77ef835dc289a0c60d1ba3e7d6bcab75b11533778f32"
+    },
+    "universal-agent-harness/config/governance_policy.json": {
+      "bytes": 6414,
+      "sha256": "bd0397b713e24935a0f4cbe937447c06d62f459070fca38bf5c1080fb0b43d4a"
+    },
+    "universal-agent-harness/scripts/hook_pre_tool.py": {
+      "bytes": 32771,
+      "sha256": "dad746c4fefa85fd219028b4ed2543f171a439efe0da458cd4505c47420434a9"
+    },
+    "universal-agent-harness/scripts/hook_session_start.py": {
+      "bytes": 2780,
+      "sha256": "4925324d0c2561929bd1ece8cd7382a7c17f7a386d30a1040486d2dc4bf3571b"
+    },
+    "universal-agent-harness/prompts/core.md": {
+      "bytes": 1788,
+      "sha256": "869808a8a62a4bf8eba358ded3a82b2c29600c86095c25a3d6142914cba24312"
+    },
+    "universal-agent-harness/prompts/orchestrator.md": {
+      "bytes": 2812,
+      "sha256": "e03b3e7cf344ea613364526ccd0e1b156e283907439d5781c2b3e2d2549dea44"
+    },
+    "universal-agent-harness/prompts/skill-routing.md": {
+      "bytes": 2727,
+      "sha256": "f920e36209e29f8151eac7faf53cb46201db9c0021bd1a75d67130f1aab6357b"
+    },
+    "universal-agent-harness/prompts/validation.md": {
+      "bytes": 1401,
+      "sha256": "0d717979490cc5792e979af53d3830aafa2be5be5c04368afc870ae9e8cf5b6b"
+    }
+  }
+}

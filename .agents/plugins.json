@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "path": ".",
+      "include_only": [
+        "universal-agent-harness"
+      ]
+    }
+  ]
+}

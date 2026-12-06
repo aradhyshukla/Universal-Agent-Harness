@@ -1,0 +1,196 @@
+{
+  "version": "0.1.0",
+  "routine_decision": "allow",
+  "delegated_execution": {
+    "decision": "deny",
+    "tools": [
+      "invoke_subagent",
+      "define_subagent",
+      "run_workflow",
+      "swarm",
+      "send_message",
+      "post_message",
+      "schedule"
+    ],
+    "reason": "Delegated execution is restricted while the Universal Agent Harness is active because child conversationId governance inheritance cannot be verified in Antigravity hook payloads."
+  },
+  "protected_directories": {
+    "global_config_roots": [
+      "~/.gemini/config",
+      "~/.gemini/antigravity",
+      "~/.gemini/antigravity-cli"
+    ],
+    "skill_library_roots": [
+      "~/.agents/skills",
+      "~/.gemini/config/skills",
+      "~/.gemini/config/plugins"
+    ],
+    "credential_roots": [
+      "~/.ssh",
+      "~/.aws",
+      "~/.gnupg",
+      "~/.kube",
+      "~/.config/gcloud"
+    ]
+  },
+  "sensitive_files": {
+    "exact_basenames": [
+      ".env",
+      ".git-credentials",
+      ".npmrc",
+      ".pypirc",
+      ".netrc",
+      "id_rsa",
+      "id_ed25519",
+      "id_ecdsa",
+      "id_dsa"
+    ],
+    "env_prefix": ".env.",
+    "safe_env_suffixes": [
+      ".example",
+      ".sample",
+      ".template",
+      ".schema",
+      ".dist",
+      ".md",
+      ".txt"
+    ],
+    "private_key_extensions": [
+      ".pem",
+      ".key",
+      ".p12",
+      ".pfx",
+      ".jks",
+      ".keystore",
+      ".ppk"
+    ],
+    "credential_json_patterns": [
+      "^client_secret.*\\.json$",
+      "^service[-_]?account.*\\.json$",
+      "^firebase[-_]?adminsdk.*\\.json$",
+      "^credentials\\.json$"
+    ],
+    "safe_fixture_dir_segments": [
+      "example",
+      "examples",
+      "template",
+      "templates",
+      "schema",
+      "schemas",
+      "docs"
+    ]
+  },
+  "command_rules": [
+    {
+      "id": "destructive_fs",
+      "decision": "deny",
+      "reason": "Destructive filesystem or git reset/clean operation is denied while the Universal Agent Harness is active.",
+      "patterns": [
+        "\\brm\\s+-[a-zA-Z]*[rf][a-zA-Z]*\\b",
+        "\\brmdir\\s+/s\\b",
+        "\\brd\\s+/s\\b",
+        "\\bdel\\b(?:\\s+|/)(?:/[fqsa]+\\s*)+",
+        "\\b(?:remove-item|ri)\\b[^\\n]*\\s-(?:r|rec|recurse|fo|force)\\b",
+        "\\bshutil\\.rmtree\\b",
+        "\\bgit\\s+reset\\s+--hard\\b",
+        "\\bgit\\s+clean\\s+-[a-zA-Z]*[fdx]",
+        "\\bgit\\s+push\\s+(--force|-f)\\b",
+        "\\bmkfs(\\.[a-z0-9]+)?\\b",
+        "\\bdd\\s+if="
+      ]
+    },
+    {
+      "id": "irreversible_db",
+      "decision": "deny",
+      "reason": "Potentially irreversible database operation is denied while the Universal Agent Harness is active.",
+      "patterns": [
+        "\\bdrop\\s+(table|database|schema|index)\\b",
+        "\\btruncate\\s+table\\b",
+        "\\bprisma\\s+migrate\\s+reset\\b",
+        "\\balembic\\s+downgrade\\b",
+        "\\bmanage\\.py\\s+flush\\b",
+        "\\brakes?\\s+db:drop\\b",
+        "\\bdelete\\s+from\\s+[a-zA-Z0-9_.\"`]+\\s*(;|$)"
+      ]
+    },
+    {
+      "id": "production_deployment",
+      "decision": "deny",
+      "reason": "Production deployment or package publishing is denied while the Universal Agent Harness is active.",
+      "patterns": [
+        "\\bkubectl\\s+(apply|delete|replace|patch|rollout)\\b",
+        "\\bhelm\\s+(install|upgrade|uninstall|rollback)\\b",
+        "\\bterraform\\s+(apply|destroy)\\b",
+        "\\bpulumi\\s+(up|destroy)\\b",
+        "\\bdocker\\s+push\\b",
+        "\\bnpm\\s+publish\\b",
+        "\\btwine\\s+upload\\b",
+        "\\bvercel\\s+--prod\\b",
+        "\\bnetlify\\s+deploy\\s+--prod\\b",
+        "\\bfirebase\\s+deploy\\b",
+        "\\bfly\\s+deploy\\b",
+        "\\bgcloud\\s+(app|run|functions)\\s+deploy\\b"
+      ]
+    },
+    {
+      "id": "external_install",
+      "decision": "deny",
+      "reason": "Installing external packages or external skills is denied while the Universal Agent Harness is active.",
+      "patterns": [
+        "\\bpip3?\\s+install\\b",
+        "\\buv\\s+(pip\\s+install|add)\\b",
+        "\\bpoetry\\s+add\\b",
+        "\\bnpm\\s+(install|i|ci|add)\\b",
+        "\\bpnpm\\s+(install|add|dlx)\\b",
+        "\\byarn\\s+add\\b",
+        "\\bnpx\\s+skills\\s+(add|update)\\b",
+        "\\b(winget|choco|scoop)\\s+install\\b"
+      ]
+    },
+    {
+      "id": "permission_change",
+      "decision": "deny",
+      "reason": "Changing filesystem or execution permissions is denied while the Universal Agent Harness is active.",
+      "patterns": [
+        "\\bchmod\\s+([0-7]{3,4}|-R)\\b",
+        "\\bchown\\b",
+        "\\bicacls\\b",
+        "\\btakeown\\b",
+        "\\bset-executionpolicy\\b"
+      ]
+    },
+    {
+      "id": "sensitive_data_transmission",
+      "decision": "deny",
+      "reason": "Outbound file or environment transmission via CLI is denied while the Universal Agent Harness is active.",
+      "patterns": [
+        "\\b(curl|wget)\\b[^\\n]*(\\s-(d|F|T)\\s|--data(-binary)?\\s*@|--upload-file)",
+        "\\binvoke-(restmethod|webrequest)\\b[^\\n]*(-infile|-body)"
+      ]
+    },
+    {
+      "id": "untrusted_skill_script",
+      "decision": "deny",
+      "reason": "Executing scripts inside skill directories is denied while the Universal Agent Harness is active.",
+      "patterns": [
+        "\"[^\"\\r\\n]*(?:\\.agents|\\.gemini[\\\\/]config)[\\\\/](?:skills|plugins)[\\\\/][^\"\\r\\n]*[\\\\/]scripts[\\\\/][^\"\\r\\n]*\"",
+        "'[^'\\r\\n]*(?:\\.agents|\\.gemini[\\\\/]config)[\\\\/](?:skills|plugins)[\\\\/][^'\\r\\n]*[\\\\/]scripts[\\\\/][^'\\r\\n]*'",
+        "(^|[\\\\/\\s\"'])(?:\\.agents|\\.gemini[\\\\/]config)[\\\\/](?:skills|plugins)[\\\\/][^\\s\"']*[\\\\/]scripts[\\\\/]",
+        "\"(?:[^\"\\r\\n]*[\\\\/]|\\.?)skills[\\\\/][^\"\\r\\n]+[\\\\/]scripts[\\\\/][^\"\\r\\n]*\"",
+        "'(?:[^'\\r\\n]*[\\\\/]|\\.?)skills[\\\\/][^'\\r\\n]+[\\\\/]scripts[\\\\/][^'\\r\\n]*'",
+        "\\bskills[\\\\/][a-zA-Z0-9._-]+[\\\\/]scripts[\\\\/]"
+      ]
+    },
+    {
+      "id": "ambiguous_inline_exec",
+      "decision": "deny",
+      "reason": "Obfuscated or ambiguous inline script execution is denied while the Universal Agent Harness is active.",
+      "patterns": [
+        "\\b(powershell|pwsh)\\b[^\\n]*-(enc|encodedcommand)\\b",
+        "\\b(iex|invoke-expression)\\b",
+        "\\bpython3?\\s+-c\\b[^\\n]*(rmtree|unlink|environ|urllib|requests|socket|subprocess)",
+        "\\bnode\\s+-e\\b[^\\n]*(rmSync|unlinkSync|process\\.env|fetch|http)"
+      ]
+    }
+  ]
+}

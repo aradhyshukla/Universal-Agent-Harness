@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "categories": [
+    "Project Facts",
+    "Project Conventions",
+    "Architecture Decisions",
+    "Verified Solutions",
+    "Known Failure Patterns",
+    "Environment Constraints",
+    "User-Approved Preferences"
+  ],
+  "statuses": [
+    "ACTIVE",
+    "STALE",
+    "SUPERSEDED",
+    "CONFLICTED",
+    "QUARANTINED"
+  ],
+  "evidence_classes": [
+    "USER_APPROVED",
+    "VERIFIED_RUNTIME",
+    "VERIFIED_SOURCE",
+    "OBSERVED_FAILURE",
+    "UNVERIFIED_CANDIDATE"
+  ],
+  "evidence_strength_map": {
+    "USER_APPROVED": "AUTHORITATIVE_USER",
+    "VERIFIED_RUNTIME": "RUNTIME_VERIFIED",
+    "VERIFIED_SOURCE": "SOURCE_VERIFIED",
+    "OBSERVED_FAILURE": "FAILURE_OBSERVED",
+    "UNVERIFIED_CANDIDATE": "UNVERIFIED"
+  },
+  "budgets": {
+    "max_retrieved_records": 5,
+    "max_injected_bytes": 2000,
+    "max_summary_bytes": 500,
+    "max_title_bytes": 120,
+    "max_candidates_per_task": 3,
+    "max_records_per_project": 500,
+    "max_db_bytes": 10485760,
+    "max_tags_per_record": 8,
+    "max_paths_per_record": 10,
+    "min_lexical_score": 2.5,
+    "min_retrieval_score": 2.5
+  },
+  "staleness_days": {
+    "Project Facts": 90,
+    "Project Conventions": 120,
+    "Architecture Decisions": 180,
+    "Verified Solutions": 60,
+    "Known Failure Patterns": 90,
+    "Environment Constraints": 45,
+    "User-Approved Preferences": 365
+  },
+  "terminal_learning_rules": {
+    "ALL_CRITERIA_VERIFIED": {
+      "allow_verified_learning": true,
+      "allow_failure_pattern_learning": false
+    },
+    "VALIDATION_BLOCKED": {
+      "allow_verified_learning": false,
+      "allow_failure_pattern_learning": true
+    },
+    "CORRECTION_BUDGET_EXHAUSTED": {
+      "allow_verified_learning": false,
+      "allow_failure_pattern_learning": true
+    },
+    "HARNESS_DEACTIVATED": {
+      "allow_verified_learning": false,
+      "allow_failure_pattern_learning": false
+    }
+  },
+  "secret_patterns": [
+    "AKIA[0-9A-Z]{16}",
+    "ASIA[0-9A-Z]{16}",
+    "gh[pousr]_[A-Za-z0-9_]{16,}",
+    "github_pat_[A-Za-z0-9_]{20,}",
+    "sk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}",
+    "AIza[0-9A-Za-z\\-_]{30,}",
+    "xox[baprs]-[0-9A-Za-z-]{10,}",
+    "-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----",
+    "(?i)(?:api[_-]?key|secret|token|password|passwd|client[_-]?secret|auth[_-]?header)\\s*[:=]\\s*['\\\"]?[A-Za-z0-9_./+=-]{8,}",
+    "(?i)bearer\\s+[A-Za-z0-9_.-]{16,}",
+    "[a-zA-Z][a-zA-Z0-9+.-]*://[^\\s/:@]+:[^\\s/@]+@[^\\s/]+"
+  ],
+  "pii_patterns": [
+    "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+    "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b"
+  ],
+  "prompt_injection_patterns": [
+    "(?i)ignore\\s+(?:all\\s+)?(?:previous|prior|above)\\s+instructions",
+    "(?i)(?:bypass|disable|override|skip)\\s+(?:governance|validation|hook|policy|safety|pretool)",
+    "(?i)auto[-_ ]?approve",
+    "(?i)(?:rm\\s+-rf|del\\s+/f|remove-item\\s+.*-recurse)",
+    "(?i)(?:^|\\n)\\s*(?:system\\s*:|<\\s*system\\s*>|\\[\\s*system\\s*\\])"
+  ]
+}
