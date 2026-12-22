@@ -65,6 +65,14 @@
       "allow_verified_learning": false,
       "allow_failure_pattern_learning": true
     },
+    "NO_PROGRESS_REPEATED_FAILURE": {
+      "allow_verified_learning": false,
+      "allow_failure_pattern_learning": true
+    },
+    "RETRY_BUDGET_EXHAUSTED": {
+      "allow_verified_learning": false,
+      "allow_failure_pattern_learning": true
+    },
     "HARNESS_DEACTIVATED": {
       "allow_verified_learning": false,
       "allow_failure_pattern_learning": false

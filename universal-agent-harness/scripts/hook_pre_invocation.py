@@ -65,6 +65,7 @@ _READONLY_QUERY_PREFIXES = (
     "explain ",
     "describe ",
     "summarize ",
+    "compare ",
     "show ",
     "list ",
     "where ",
@@ -183,7 +184,7 @@ def _select_guide_profile(task_text: Any) -> str:
     if lowered in _LIGHTWEIGHT_ACK_EXACT:
         return "triage"
     if (
-        len(stripped) <= 160
+        len(stripped) <= 220
         and lowered.startswith(_READONLY_QUERY_PREFIXES)
         and not any(kw in lowered for kw in _ENGINEERING_OR_SKILL_KEYWORDS)
         and "/" not in stripped
@@ -341,7 +342,7 @@ _READONLY_LEAD_RE = re.compile(
     r"(?:what(?:'s|\s+is|\s+are|\s+does|\s+did|\s+happened)?|why|how|when|where|which|who|"
     r"explain|describe|summarize|inspect|examine|review|audit|analyze|analyse|"
     r"diagnose|investigate|check|report|list|show|tell\s+me|read|outline|compare|"
-    r"walk\s+(?:me\s+)?through|trace|print|display|view|open|confirm|verify|get|fetch|find|look\s+at)\b",
+    r"walk\s+(?:me\s+)?through|trace|print|display|view|open|confirm|verify|get|fetch|find)\b",
     re.IGNORECASE,
 )
 _READONLY_CUE_RE = re.compile(

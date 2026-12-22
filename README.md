@@ -1,8 +1,8 @@
-# Universal Agent Harness (Phases 1–4 Verified; Phase 5 Gated)
+# Universal Agent Harness (Phases 0–5 Closed; Empirical Baseline Complete)
 
-A lightweight, conversation-scoped governance, orchestration, validation, bounded correction, and persistent project memory plugin built around the native Google Antigravity runtime.
+A lightweight, conversation-scoped governance, orchestration, validation, bounded correction, persistent project memory, and system-evaluation plugin built around the native Google Antigravity runtime.
 
-## Implemented Scope (Phases 1–4)
+## Implemented Scope (Phases 1–5)
 
 - **Native Antigravity plugin packaging** (`universal-agent-harness/`, registered strictly at the workspace level via `.agents/plugins.json`; global installation remains prohibited)
 - **Conversation-scoped activation** (`/activate-harness`, `/stop-harness`), disabled by default for every new conversation
@@ -19,14 +19,29 @@ A lightweight, conversation-scoped governance, orchestration, validation, bounde
   - Deterministic safety & evidence admission (`memory_admission.py`, `config/memory_policy.json`) blocking secrets, PII, prompt injections, unverified candidates, and cancelled/deactivated tasks while learning from `VERIFIED`, `BLOCKED`, `ESCALATED`, and explicit `USER_APPROVED` directives
   - Selective, bounded retrieval (`memory_retrieval.py`: `<= 5` records, `<= 2,000` UTF-8 bytes, zero injection when inactive/trivial/unrelated) paired with conditional `prompts/memory.md`
   - Standalone inspection & maintenance CLI (`scripts/memory_maintenance.py`: `inspect`, `list`, `show`, `mark`, `remove`, `clear`, `disable`, `enable`, `export`, `backup`, `restore`)
+- **Phase 5 Evaluation Framework & Controlled `72`-Trial Live A/B Baseline**:
+  - Portable standard-library evaluation engine (`dev/evals/`: `schema.py`, `metrics.py`, `scoring.py`, `reporting.py`, `runner.py`) with disjoint `dev` (`18`) / `heldout` (`12`) datasets and isolated `AntigravityTranscriptAdapter`
+  - Controlled `72`-trial live A/B baseline (`12` paired cases × `2` conditions × `3` repetitions = `72/72` executed: `71` complete + `P10_rep3_B` retained incomplete) documenting `P5-FINDING-001`–`003` for Phase 7
 - **Normal-mode preservation** when inactive and zero duplication or modification of existing skills
+
+## Revised Phase 0–8 Roadmap
+
+- **Phase 0**: Research Charter, Runtime Discovery & Plugin Packaging Boundary (**Closed**)
+- **Phase 1**: Conversation-Scoped Governance & Fail-Closed `PreToolUse` Core (**Closed**)
+- **Phase 2**: Guides Orchestration & Native `<skills>` Routing (**Closed**)
+- **Phase 3**: Sensors, Verification Receipts & Bounded `<= 3` Correction Loop (**Closed**)
+- **Phase 4**: Persistent Project-Isolated Memory, Selective Retrieval & Verified Learning (**Closed**)
+- **Phase 5**: Evaluation Framework, Controlled `72`-Trial Empirical A/B Baseline & Cleanup Closure (**Closed**)
+- **Phase 6**: Integration and Security *(Not Started — Gated)*
+- **Phase 7**: Comprehensive Category-Wise Comparative Evaluation, Optimization Research (including optional Harness²), Implementation & Retesting *(Not Started — Gated)*
+- **Phase 8**: Cross-Platform Compatibility and Distribution *(Not Started — Gated)*
 
 ## Directory Layout
 
 - `universal-agent-harness/` — Antigravity plugin bundle (`plugin.json`, `hooks.json`, activation skills, governance/sensor/memory policies, Phase 1–4 prompts, Python stdlib hook, validation, & memory scripts)
-- `tests/` — Standard-library `unittest` suite (`103` tests across `18` test modules covering Phases 1–4)
-- `dev/` — Workspace-local development artifacts (`scripts/sim_phase3_e2e.py`, `scripts/sim_phase4_e2e.py`, `scripts/bench_phase3.py`, `scripts/bench_phase4.py`, `checkpoints/` with SHA-256 manifests and recoverable source snapshots), excluded from the distributable `universal-agent-harness/` plugin
-- `docs/` — Architecture, installation/rollback instructions, [Phase 4 memory guide](docs/memory.md), and Phase 1–4 verification reports
+- **Tests (`tests/`)** — Standard-library `unittest` suite (`120` tests across `22` test modules covering Phases 1–5)
+- **Dev Tooling (`dev/`)** — Workspace-local simulations (`sim_phase{3,4,5}_e2e.py`), latency benchmarks (`bench_phase{3,4,5}.py`), portable evaluation engine & cases (`dev/evals/`), live A/B collector & UI automation helpers (`dev/scripts/`), and recoverable checkpoints (`dev/checkpoints/`, excluded from Git)
+- **Documentation (`docs/`)** — Architecture, installation/rollback instructions, [Phase 4 memory guide](docs/memory.md), [Phase 5 evaluation protocol](docs/evaluation.md), [live A/B protocol](docs/live-ab-protocol.md), and [Phase 5 closure report](docs/phase-5-report.md)
 
 ## Requirements & Running Tests
 
@@ -37,4 +52,4 @@ A lightweight, conversation-scoped governance, orchestration, validation, bounde
 python -m unittest discover -s tests -v
 ```
 
-See [docs/installation.md](docs/installation.md) for workspace registration and rollback instructions, [docs/memory.md](docs/memory.md) for memory maintenance CLI usage, and [docs/phase-4-report.md](docs/phase-4-report.md) for the consolidated Phase 4 verification results, benchmarks, limitations, and live evidence matrix.
+See [docs/installation.md](docs/installation.md) for workspace registration and rollback instructions, [docs/memory.md](docs/memory.md) for memory maintenance CLI usage, [docs/phase-4-report.md](docs/phase-4-report.md) for Phase 4 verification, and [docs/phase-5-report.md](docs/phase-5-report.md) for the official Phase 5 closure report and 72-trial baseline results.

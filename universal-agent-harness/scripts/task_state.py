@@ -103,7 +103,8 @@ def compute_workspace_fingerprint(
     if extra_files:
         for raw_f in extra_files[:50]:
             try:
-                p = Path(raw_f).resolve(strict=False)
+                raw_p = Path(raw_f)
+                p = (raw_p if raw_p.is_absolute() else (root / raw_p)).resolve(strict=False)
                 rel = p.relative_to(root).as_posix() if p.is_relative_to(root) else p.name
                 if rel in seen:
                     continue

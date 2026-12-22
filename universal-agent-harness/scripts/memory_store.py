@@ -129,15 +129,26 @@ class ProjectMemoryPaths:
     lock_path: Path
 
 
+_MEMORY_POLICY_CACHE: dict[Path, tuple[int, dict[str, Any]]] = {}
+
+
 def load_memory_policy(policy_path: Path | None = None) -> dict[str, Any]:
-    """Load and minimally validate memory_policy.json."""
-    target = policy_path or _DEFAULT_MEMORY_POLICY_PATH
+    """Load and minimally validate memory_policy.json (cached by path and mtime_ns)."""
+    target = (policy_path or _DEFAULT_MEMORY_POLICY_PATH).resolve(strict=False)
+    try:
+        mtime_ns = target.stat().st_mtime_ns
+    except OSError:
+        mtime_ns = -1
+    cached = _MEMORY_POLICY_CACHE.get(target)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
     with target.open("r", encoding="utf-8") as handle:
         data = json.load(handle)
     if not isinstance(data, dict):
         raise ValueError("memory_policy.json must contain a JSON object.")
     if data.get("schema_version") != SCHEMA_VERSION:
         raise ValueError(f"Unsupported memory_policy schema_version: {data.get('schema_version')!r}")
+    _MEMORY_POLICY_CACHE[target] = (mtime_ns, data)
     return data
 
 

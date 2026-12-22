@@ -224,6 +224,15 @@ def handle_stop(payload: dict[str, Any], memory_root: Path | str | None = None) 
             sig,
         )
         if not authorized:
+            if updated.get("status") == "ESCALATED":
+                _admit_terminal_learning(
+                    artifact_dir=artifact_dir,
+                    conversation_id=conversation_id,
+                    workspace_paths=workspace_paths,
+                    terminal_state=updated,
+                    receipts=rcpts,
+                    memory_root=memory_root,
+                )
             return {"decision": "allow"}
 
         attempts = updated.get("correctionAttempts", 1)

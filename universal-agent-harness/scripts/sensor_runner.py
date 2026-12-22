@@ -46,13 +46,24 @@ RETRYABLE_FAILURES = frozenset(
 )
 
 
+_SENSOR_POLICY_CACHE: dict[Path, tuple[int, dict[str, Any]]] = {}
+
+
 def load_sensor_policy(policy_path: Path | None = None) -> dict[str, Any]:
-    """Load sensor_policy.json configuration."""
-    target = policy_path or _DEFAULT_SENSOR_POLICY
+    """Load sensor_policy.json configuration (cached by path and mtime_ns)."""
+    target = (policy_path or _DEFAULT_SENSOR_POLICY).resolve(strict=False)
+    try:
+        mtime_ns = target.stat().st_mtime_ns
+    except OSError:
+        mtime_ns = -1
+    cached = _SENSOR_POLICY_CACHE.get(target)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
     with target.open("r", encoding="utf-8") as fh:
         data = json.load(fh)
     if not isinstance(data, dict):
         raise ValueError("sensor_policy.json must be a JSON object.")
+    _SENSOR_POLICY_CACHE[target] = (mtime_ns, data)
     return data
 
 

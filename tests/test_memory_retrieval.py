@@ -281,6 +281,113 @@ class TestMemoryRetrieval(unittest.TestCase):
         self.assertIn("Current-Turn Selective Injection", res_rel["formattedBlock"])
         self.assertTrue(any(p.endswith("range_guard.py") for r in res_rel["selected"] for p in r["paths"]))
 
+    def test_fts5_does_not_suppress_like_compound_and_substring_matches(self) -> None:
+        (self.ws / "scripts" / "noise_mod.py").write_text("x = 1\n", encoding="utf-8")
+        (self.ws / "scripts" / "calculator.py").write_text("x = 2\n", encoding="utf-8")
+
+        r_fts = store_mod.upsert_record(
+            self.identity,
+            {
+                "category": "Project Facts",
+                "title": "Audit log baseline",
+                "summary": "Audit telemetry runs on noise_mod checks.",
+                "tags": ["audit"],
+                "paths": ["scripts/noise_mod.py"],
+                "evidenceClass": "VERIFIED_SOURCE",
+            },
+            memory_root=self.mem_root,
+        )["record"]
+        r_comp = store_mod.upsert_record(
+            self.identity,
+            {
+                "category": "Verified Solutions",
+                "title": "Calculator boundary guard",
+                "summary": "Prevents calcOverflow in precalc arithmetic path.",
+                "tags": ["arithmetic_guard"],
+                "paths": ["scripts/calculator.py"],
+                "evidenceClass": "VERIFIED_RUNTIME",
+                "sourceReceiptIds": ["rcpt-cccccccccccc"],
+            },
+            memory_root=self.mem_root,
+        )["record"]
+
+        # Query matches r_fts via FTS5 ("audit"), while "calc" only matches r_comp as a
+        # substring/compound identifier ("calculator", "calcOverflow", "precalc").
+        candidates = store_mod.search_candidates(
+            self.identity.project_id,
+            "audit calc",
+            limit=10,
+            memory_root=self.mem_root,
+        )
+        found_ids = {rec["recordId"] for rec in candidates}
+        self.assertIn(r_fts["recordId"], found_ids)
+        self.assertIn(r_comp["recordId"], found_ids)
+
+    def test_partially_missing_fts_index_and_downstream_rejected_fts_hits_preserve_recall(self) -> None:
+        deleted_mod = self.ws / "scripts" / "deleted_mod.py"
+        deleted_mod.write_text("x = 1\n", encoding="utf-8")
+        (self.ws / "scripts" / "unrelated.py").write_text("x = 1\n", encoding="utf-8")
+        (self.ws / "scripts" / "billing_core.py").write_text("x = 2\n", encoding="utf-8")
+
+        rec_stale_fts = store_mod.upsert_record(
+            self.identity,
+            {
+                "category": "Project Facts",
+                "title": "Python deleted surcharge helper",
+                "summary": "Legacy python helper in deleted_mod for surcharge calculation.",
+                "tags": ["python", "surcharge"],
+                "paths": ["scripts/deleted_mod.py"],
+                "evidenceClass": "VERIFIED_SOURCE",
+            },
+            memory_root=self.mem_root,
+        )["record"]
+        rec_low_score_fts = store_mod.upsert_record(
+            self.identity,
+            {
+                "category": "Project Facts",
+                "title": "Unrelated python script note",
+                "summary": "Runs python lint on unrelated script.",
+                "tags": ["python"],
+                "paths": ["scripts/unrelated.py"],
+                "evidenceClass": "VERIFIED_SOURCE",
+            },
+            memory_root=self.mem_root,
+        )["record"]
+        rec_missing_fts = store_mod.upsert_record(
+            self.identity,
+            {
+                "category": "Verified Solutions",
+                "title": "Verified fix in scripts/billing_core.py (py_unittest)",
+                "summary": "Fixed rounding surcharge defect in billing_core.py via python unittest.",
+                "tags": ["verified-remediation", "surcharge", "python"],
+                "paths": ["scripts/billing_core.py"],
+                "evidenceClass": "VERIFIED_RUNTIME",
+                "sourceReceiptIds": ["rcpt-bbbbbbbbbbbb"],
+            },
+            memory_root=self.mem_root,
+        )["record"]
+
+        # Remove ONLY rec_missing_fts from memory_fts while keeping rec_stale_fts and rec_low_score_fts indexed,
+        # and make rec_stale_fts stale on disk so both remaining FTS5 hits get rejected downstream.
+        deleted_mod.unlink()
+        paths = store_mod.resolve_project_memory_paths(self.identity.project_id, memory_root=self.mem_root)
+        conn = sqlite3.connect(str(paths.db_path))
+        conn.execute("DELETE FROM memory_fts WHERE record_id = ?", (rec_missing_fts["recordId"],))
+        conn.commit()
+        conn.close()
+
+        res = retrieval_mod.retrieve_relevant_memories(
+            self.identity,
+            is_active=True,
+            prompt="Fix rounding surcharge bug in scripts/billing_core.py using python",
+            guide_profile="full",
+            memory_root=self.mem_root,
+        )
+        selected_ids = {rec["recordId"] for rec in res["selected"]}
+        self.assertNotIn(rec_stale_fts["recordId"], selected_ids)
+        self.assertNotIn(rec_low_score_fts["recordId"], selected_ids)
+        self.assertIn(rec_missing_fts["recordId"], selected_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

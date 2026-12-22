@@ -512,7 +512,11 @@ def learn_from_task_completion(
                     "sourceReceiptIds": [str(br.get("receiptId"))],
                     "sourceFingerprint": fingerprint,
                 })
-        elif terminal_outcome == "CORRECTION_BUDGET_EXHAUSTED":
+        elif terminal_outcome in (
+            "CORRECTION_BUDGET_EXHAUSTED",
+            "NO_PROGRESS_REPEATED_FAILURE",
+            "RETRY_BUDGET_EXHAUSTED",
+        ):
             last_sig = _clean_single_line(str(task_state.get("lastFailureSignature") or "repeated_failure"))
             fail_r = blocked_receipts[-1] if blocked_receipts else None
             sensor_id = str(fail_r.get("sensorId")) if fail_r else "validation"

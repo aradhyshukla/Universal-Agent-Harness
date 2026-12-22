@@ -50,6 +50,9 @@ def _resolve_receipts_dir(artifact_directory_path: Any, conversation_id: Any) ->
     return receipts_dir
 
 
+_COMPILED_REDACTION_CACHE: dict[tuple[str, ...], list[re.Pattern[str]]] = {}
+
+
 def sanitize_output(
     text: str,
     redaction_patterns: list[str] | tuple[str, ...] = _DEFAULT_REDACTION_PATTERNS,
@@ -57,11 +60,18 @@ def sanitize_output(
 ) -> str:
     """Redact potential credentials and bound output excerpt length."""
     cleaned = text or ""
-    for pat in redaction_patterns:
-        try:
-            cleaned = re.sub(pat, "[REDACTED]", cleaned)
-        except re.error:
-            continue
+    key = tuple(redaction_patterns)
+    compiled = _COMPILED_REDACTION_CACHE.get(key)
+    if compiled is None:
+        compiled = []
+        for pat in key:
+            try:
+                compiled.append(re.compile(pat))
+            except re.error:
+                continue
+        _COMPILED_REDACTION_CACHE[key] = compiled
+    for rx in compiled:
+        cleaned = rx.sub("[REDACTED]", cleaned)
     encoded = cleaned.encode("utf-8", errors="replace")
     if len(encoded) > max_bytes:
         truncated = encoded[:max_bytes].decode("utf-8", errors="ignore")

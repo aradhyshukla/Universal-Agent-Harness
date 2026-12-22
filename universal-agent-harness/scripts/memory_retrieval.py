@@ -11,7 +11,12 @@ import memory_store as store_mod
 
 _QUERY_TOKEN_RE = re.compile(r"[A-Za-z0-9_.-]{2,}")
 _REL_PATH_RE = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z0-9_.-]+(?:[\\/][A-Za-z0-9_.-]+)+)")
-_TRIVIAL_PROMPTS = frozenset({"hi", "hello", "hey", "thanks", "thank you", "ok", "okay", "continue"})
+_GENERIC_DOMAIN_TOKENS = frozenset({
+    "dev", "fixtures", "fixture", "src", "tests", "test", "pkg", "lib",
+    "scripts", "script", "sandbox", "cases", "case", "unittest", "py_unittest",
+    "pytest", "py", "python", "js", "ts", "module", "modules", "remediation",
+    "verified", "checks", "check", "discovery", "validated", "validates",
+})
 
 _EVIDENCE_WEIGHTS = {
     "USER_APPROVED": 2.2,
@@ -99,6 +104,18 @@ def _should_skip_retrieval(prompt: str, guide_profile: str) -> bool:
     return False
 
 
+_TRIVIAL_PROMPTS = frozenset({"hi", "hello", "hey", "thanks", "thank you", "ok", "okay", "continue"})
+
+def _extract_path_component_tokens(paths: list[str]) -> set[str]:
+    """Return non-generic component/filename tokens from workspace-relative path references."""
+    out: set[str] = set()
+    for p in paths:
+        for tok in store_mod.extract_meaningful_query_tokens(p):
+            if tok not in _GENERIC_DOMAIN_TOKENS:
+                out.add(tok)
+    return out
+
+
 def _score_record(
     record: dict[str, Any],
     query_tokens: set[str],
@@ -107,7 +124,7 @@ def _score_record(
     *,
     min_lexical_score: float = 2.5,
 ) -> tuple[float, float]:
-    """Return (total_score, lexical_score) gating on meaningful lexical relevance only."""
+    """Return (total_score, lexical_score) gating on meaningful component/domain relevance."""
     if effective_status != "ACTIVE":
         return -1.0, 0.0
 
@@ -126,29 +143,54 @@ def _score_record(
     for pp in prompt_paths:
         pp_low = pp.replace("\\", "/").lower()
         for rp in rec_paths:
-            if pp_low == rp or pp_low.endswith("/" + rp) or rp.endswith("/" + pp_low):
+            if (
+                pp_low == rp
+                or pp_low.startswith(rp + "/")
+                or rp.startswith(pp_low + "/")
+                or pp_low.endswith("/" + rp)
+                or rp.endswith("/" + pp_low)
+            ):
                 path_hits += 1
                 break
 
-    distinct_matched = title_hits | summary_hits | tag_hits | path_tok_hits
+    # If the query names concrete workspace path(s) and this record is scoped to specific path(s),
+    # block cross-component leakage unless there is direct path or specific component-token overlap.
+    if prompt_paths and rec_paths and path_hits == 0:
+        query_comp_tokens = _extract_path_component_tokens(prompt_paths)
+        rec_comp_tokens = _extract_path_component_tokens(rec_paths) | (title_tokens - _GENERIC_DOMAIN_TOKENS)
+        if not (query_comp_tokens & rec_comp_tokens):
+            return 0.0, 0.0
+
+    spec_title = title_hits - _GENERIC_DOMAIN_TOKENS
+    spec_summary = summary_hits - _GENERIC_DOMAIN_TOKENS
+    spec_tags = tag_hits - _GENERIC_DOMAIN_TOKENS
+    spec_path_tok = path_tok_hits - _GENERIC_DOMAIN_TOKENS
+    generic_hits = (title_hits | summary_hits | tag_hits | path_tok_hits) & _GENERIC_DOMAIN_TOKENS
+    generic_bonus = min(0.8, len(generic_hits) * 0.2)
+
+    distinct_specific = spec_title | spec_summary | spec_tags | spec_path_tok
     lexical_score = (
-        (len(title_hits) * 1.8)
-        + (len(summary_hits) * 1.0)
-        + (len(tag_hits) * 1.5)
-        + (len(path_tok_hits) * 1.6)
+        (len(spec_title) * 1.8)
+        + (len(spec_summary) * 1.0)
+        + (len(spec_tags) * 1.5)
+        + (len(spec_path_tok) * 1.6)
         + (path_hits * 4.0)
+        + generic_bonus
     )
     if lexical_score < min_lexical_score:
         return 0.0, round(lexical_score, 3)
 
-    # Require either explicit path alignment or >= 2 distinct meaningful domain matches
-    # (or 1 strong technical identifier token in title/tags/paths).
+    if path_hits == 0 and not distinct_specific:
+        return 0.0, round(lexical_score, 3)
+
+    # Require either explicit path alignment, >= 2 distinct specific domain matches,
+    # or 1 strong specific technical identifier in title/tags/paths.
     strong_single = (
-        len(distinct_matched) == 1
-        and bool(distinct_matched & (title_hits | tag_hits | path_tok_hits))
-        and any(("_" in t or "." in t or "-" in t or len(t) >= 6) for t in distinct_matched)
+        len(distinct_specific) == 1
+        and bool(distinct_specific & (spec_title | spec_tags | spec_path_tok))
+        and any(("_" in t or "." in t or "-" in t or len(t) >= 6) for t in distinct_specific)
     )
-    if path_hits == 0 and len(distinct_matched) < 2 and not strong_single:
+    if path_hits == 0 and len(distinct_specific) < 2 and not strong_single:
         return 0.0, round(lexical_score, 3)
 
     ev_boost = _EVIDENCE_WEIGHTS.get(record.get("evidenceClass", ""), 0.5)

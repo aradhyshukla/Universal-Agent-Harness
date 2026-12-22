@@ -83,3 +83,7 @@ When an active task modifies files or requests validation (`requiresValidation =
 ## Persistent Project Memory (Phase 4)
 
 See [docs/memory.md](memory.md) for full details on user-local SQLite storage (`%LOCALAPPDATA%\UniversalAgentHarness\memory\projects\<project-id>\`), canonical project identity validation, 7 fixed categories, evidence classes, admission safety gates, bounded retrieval (`<= 5` records, `<= 2,000` UTF-8 bytes), and the `memory_maintenance.py` CLI.
+
+## System Evaluation & Optimization (Phase 5)
+
+Phase 5 adds a workspace-local, portable standard-library evaluation framework under `dev/evals/` (`schema.py`, `metrics.py`, `scoring.py`, `reporting.py`, `runner.py`, and disjoint `dev`/`heldout` benchmark datasets) decoupled from Antigravity-specific evidence adaptation (`AntigravityTranscriptAdapter`), alongside [`docs/evaluation.md`](evaluation.md) and [`docs/phase-5-report.md`](phase-5-report.md). Phase 5 also refined component-scoped memory precision (`memory_retrieval.py`), mtime-cached policy loading (`memory_store.py`, `sensor_runner.py`, `receipts.py`), relative `extra_files` fingerprinting (`task_state.py`), early-escalation failure-pattern admission (`memory_admission.py`, `hook_stop.py`, `memory_policy.json`), and ambiguous/triage boundaries (`hook_pre_invocation.py`) without altering any Phase 1/2 protected governance files.
